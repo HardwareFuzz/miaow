@@ -112,7 +112,7 @@ module simf_alu
                fpu_opa_i <= final_source1_data;
                fpu_opb_i <= final_source2_data;
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= alu_source_vcc_value;
+               alu_dest_vcc_value <= (alu_control[31:24] == `ALU_VOPC_FORMAT || (alu_control[31:24] == `ALU_VOP3A_FORMAT && alu_control[11:8] == 4'h0)) ? 1'b0 : alu_source_vcc_value;
            end
          {1'b1, `ALU_VOP2_FORMAT, 12'h003} : //V_ADD_F32
             begin
