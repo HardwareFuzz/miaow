@@ -69,7 +69,7 @@ reg salu2sgpr_req;
 reg salu2sgpr_req_trig;
 
 wire sgpr_fw_check;
-assign sgpr_fw_check = {control_en_fw, dst_reg_fw[11:9]} && 4'b1110;
+assign sgpr_fw_check = ({control_en_fw, dst_reg_fw[11:9]} == 4'b1110);
 //**
 
 //**change [psp]
@@ -289,6 +289,7 @@ always@(control_en or dst_reg or bit64_op) begin
 	vcc_ws_dreg  <= 2'b00;
 	m0_en   <= 1'b0;
 	sgpr_en <= 2'b00;
+	salu2sgpr_req_trig <= 1'b0;
 	casex({control_en, dst_reg})
 		// SGPR
 		{1'b1, 12'b110xxxxxxxxx} : begin
