@@ -354,7 +354,7 @@ wr_port_mux_9to1 port_mux_simx_dest (
 );
 
 assign issue_alu_dest_reg_addr = muxed_simx_dest_addr;
-assign issue_alu_dest_reg_valid = (|muxed_simx_dest_wr_en) & (~|lsu_dest_wr_en);
+assign issue_alu_dest_reg_valid = (|muxed_simx_dest_wr_en) & (~rfa_select_fu[8]);
 
 `ifdef FPGA
 reg_64page_1024x32b_3r_1w_fpga reg_file (
