@@ -243,7 +243,7 @@ begin
                 24'h000002 : begin
 				   if(s1_low[31] == 1'b1 & s2_low[31] == 1'b1)
 				     begin
-				       infogen = s1_low < s2_low;
+				       infogen = s1_low > s2_low;
                         	       out_hi = 32'bx;
                       		     end
 				   else if(s1_low[31] == 1'b1)
@@ -266,7 +266,7 @@ begin
                 24'h000003 : begin
 				if(s1_low[31] == 1'b1 & s2_low[31] == 1'b1)
 											begin
-												infogen = s1_low <= s2_low;
+												infogen = s1_low >= s2_low;
                         out_hi = 32'bx;
                       end
 										else if(s1_low[31] == 1'b1)
@@ -289,7 +289,7 @@ begin
                 24'h000004 : begin
                     if (s1_low[31] == 1'b1 & s2_low[31] == 1'b1)
                       begin
-                        infogen = s1_low > s2_low;
+                        infogen = s1_low < s2_low;
                         out_hi = 32'bx;
                       end
                     else if (s1_low[31] == 1'b1)
@@ -312,7 +312,7 @@ begin
                 24'h000005 : begin
                     if (s1_low[31] == 1'b1 & s2_low[31] == 1'b1)
                       begin
-                        infogen = s1_low >= s2_low;
+                        infogen = s1_low <= s2_low;
                         out_hi = 32'bx;
                       end
                     else if (s1_low[31] == 1'b1)
