@@ -424,21 +424,19 @@ module simd_alu
          {1'b1, `ALU_VOP2_FORMAT, 12'h009} : //VOP2: V_MUL_I32_I24 => /* D.i = S0.i[23:0] * S1.i[23:0]. */ VCC not used
             begin
                alu_done <= mul_done_s;
-               alu_vgpr_dest_data <= mul_out_s[31:0];
+               alu_vgpr_dest_data <= (alu_source1_data[23] ^ alu_source2_data[23]) ? (~mul_out_s[31:0] + 32'd1) : mul_out_s[31:0];
                alu_dest_vcc_value <= alu_source_vcc_value;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h109} : //VOP3a: V_MUL_I32_I24 => /* D.i = S0.i[23:0] * S1.i[23:0]. */ VCC not used
             begin
                alu_done <= mul_done_s;
-               alu_vgpr_dest_data <= mul_out_s[31:0];
+               alu_vgpr_dest_data <= (alu_source1_data[23] ^ alu_source2_data[23]) ? (~mul_out_s[31:0] + 32'd1) : mul_out_s[31:0];
                alu_dest_vcc_value <= alu_source_vcc_value;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h16B} : //VOP3a: V_MUL_LO_I32 => /* D.i = S0.i * S1.i. */ VCC not used
             begin
-               // TODO-RAGHU-20130205 : When slicing, sign bit is missed.
-               // FIXME
                alu_done <= mul_done_s;
-               alu_vgpr_dest_data <= mul_out_s[31:0];
+               alu_vgpr_dest_data <= (alu_source1_data[31] ^ alu_source2_data[31]) ? (~mul_out_s[31:0] + 32'd1) : mul_out_s[31:0];
                alu_dest_vcc_value <= alu_source_vcc_value;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h169} : //VOP3a: V_MUL_LO_U32 => /* D.u = S0.u * S1.u. */ VCC not used
@@ -497,8 +495,7 @@ module simd_alu
          {1'b1, `ALU_VOP2_FORMAT, 12'h009} : // V_MUL_I32_I24 => /* D.i = S0.i[23:0] * S1.i[23:0]. */ VCC not used
             begin
                mul_op_s <= 1'b1;
-               // ISSUE-Ragh-20130205 : Assuming i24 => 31st bit is sign, [23:0] has data.
-               if (alu_source1_data[31])
+               if (alu_source1_data[23])
                   begin
                      mul_inp0_s[23:0] <= twos_complement_inp0_s[23:0];
                      mul_inp0_s[31:24] <= 'd0;
@@ -508,7 +505,7 @@ module simd_alu
                      mul_inp0_s[23:0] <= alu_source1_data[23:0];
                      mul_inp0_s[31:24] <= 'd0;
                   end
-               if (alu_source2_data[31])
+               if (alu_source2_data[23])
                   begin
                      mul_inp1_s[23:0] <= twos_complement_inp1_s[23:0];
                      mul_inp1_s[31:24] <= 'd0;
@@ -522,8 +519,7 @@ module simd_alu
          {1'b1, `ALU_VOP3A_FORMAT, 12'h109} : // V_MUL_I32_I24 => /* D.i = S0.i[23:0] * S1.i[23:0]. */ VCC not used
             begin
                mul_op_s <= 1'b1;
-               // ISSUE-Ragh-20130205 : Assuming i24 => 31st bit is sign, [23:0] has data.
-               if (alu_source1_data[31])
+               if (alu_source1_data[23])
                   begin
                      mul_inp0_s[23:0] <= twos_complement_inp0_s[23:0];
                      mul_inp0_s[31:24] <= 'd0;
@@ -533,14 +529,14 @@ module simd_alu
                      mul_inp0_s[23:0] <= alu_source1_data[23:0];
                      mul_inp0_s[31:24] <= 'd0;
                   end
-               if (alu_source2_data[31])
+               if (alu_source2_data[23])
                   begin
                      mul_inp1_s[23:0] <= twos_complement_inp1_s[23:0];
                      mul_inp1_s[31:24] <= 'd0;
                   end
                else
                   begin
-                     mul_inp1_s[23:0] <= alu_source1_data[23:0];
+                     mul_inp1_s[23:0] <= alu_source2_data[23:0];
                      mul_inp1_s[31:24] <= 'd0;
                   end
             end
