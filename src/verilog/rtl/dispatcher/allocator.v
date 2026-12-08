@@ -464,9 +464,9 @@ module allocator
 	    gds_free <= cam_up_gds_size_i;
 	    gds_strt <= cam_up_gds_strt_i;
 	 end
-	 else if(alloc_valid_i && (gds_free >= alloc_gds_size_i) && !pipeline_waiting) begin
-	    gds_free <= gds_free - alloc_gds_size_i;
-	    gds_strt <= gds_strt + alloc_gds_size_i;
+	 else if(encoded_cu_out_valid && encoded_cu_found_valid && !pipeline_waiting) begin
+	    gds_free <= gds_free - encoded_gds_size;
+	    gds_strt <= gds_strt + encoded_gds_size[GDS_ID_WIDTH-1:0];
 	 end
 	 
 	 
@@ -492,8 +492,7 @@ module allocator
 				     res_size_rd_wire[RES_SIZE_SGPR_END:RES_SIZE_SGPR_START];
    assign allocator_lds_start_out = (!cu_initialized[cu_id_out])? 0 :
 				     res_size_rd_wire[RES_SIZE_LDS_END:RES_SIZE_LDS_START];
-   assign allocator_gds_start_out = (!cu_initialized[cu_id_out])? 0 :
-				     gds_start_out;
+   assign allocator_gds_start_out = gds_start_out;
    assign allocator_wf_count = wf_count_out;
    
    
