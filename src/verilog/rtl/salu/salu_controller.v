@@ -273,8 +273,7 @@ always@ (control_en or opcode or rst) begin
 					// No special signals
 					// s_addk_i32	0x0F
 					24'h00000F : begin scc_en <= 1'b1; end
-					// s_mulk_i32	0x10
-					24'h000010 : begin scc_en <= 1'b1; end
+					// s_mulk_i32	0x10 (does not modify SCC)
 				endcase
 			end
 		endcase
