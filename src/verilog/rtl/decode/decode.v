@@ -411,7 +411,7 @@ assign tracemon_colldone = collate_done;
 
 always @(s1_fp_constant or s2_fp_constant or s3_fp_constant or s4_fp_constant or imm1_frominstr_fromliteral)
 begin
-  casex({s1_fp_constant,s2_fp_constant,s3_fp_constant,s4_fp_constant})
+  casex({s1_fp_constant[32],s2_fp_constant[32],s3_fp_constant[32],s4_fp_constant[32]})
     4'b0000:
       begin
         issue_imm_value1 <= imm1_frominstr_fromliteral;
