@@ -82,15 +82,15 @@ module simf_alu
       casex(alu_control[31:24])
          {`ALU_VOP3A_FORMAT} :
             begin
-               final_source1_data <= alu_source1_data;
-               final_source2_data <= alu_source2_data;
-							 final_source3_data <= alu_source3_data; //VIN
+               final_source1_data <= {(alu_control[`ALU_VOP3A_ABS1_POS] ? 1'b0 : alu_source1_data[31]) ^ alu_control[`ALU_VOP3A_NEG1_POS], alu_source1_data[30:0]};
+               final_source2_data <= {(alu_control[`ALU_VOP3A_ABS2_POS] ? 1'b0 : alu_source2_data[31]) ^ alu_control[`ALU_VOP3A_NEG2_POS], alu_source2_data[30:0]};
+               final_source3_data <= {(alu_control[`ALU_VOP3A_ABS3_POS] ? 1'b0 : alu_source3_data[31]) ^ alu_control[`ALU_VOP3A_NEG3_POS], alu_source3_data[30:0]};
             end
          {`ALU_VOP3B_FORMAT} :
             begin
-               final_source1_data <= alu_source1_data;
-               final_source2_data <= alu_source2_data;
-							 final_source3_data <= alu_source3_data; //VIN
+               final_source1_data <= {alu_source1_data[31] ^ alu_control[`ALU_VOP3B_NEG1_POS], alu_source1_data[30:0]};
+               final_source2_data <= {alu_source2_data[31] ^ alu_control[`ALU_VOP3B_NEG2_POS], alu_source2_data[30:0]};
+               final_source3_data <= {alu_source3_data[31] ^ alu_control[`ALU_VOP3B_NEG3_POS], alu_source3_data[30:0]};
             end
          default : //VOP1, VOP2 and VOPC
             begin
