@@ -38,8 +38,8 @@ always @ (src_constant or sgpr_rd_data or
 		4'b0110 : source_data <= {64{exec_rd_m0_value}};
 		4'b0111 : source_data <= {64{exec_rd_exec_value[31:0]}};
 		4'b1000 : source_data <= {64{exec_rd_exec_value[63:32]}};
-		4'b1001 : source_data <= {64{31'b0, !(&exec_rd_vcc_value)}};
-		4'b1010 : source_data <= {64{31'b0, !(&exec_rd_exec_value)}};
+		4'b1001 : source_data <= {64{31'b0, !(|exec_rd_vcc_value)}};
+		4'b1010 : source_data <= {64{31'b0, !(|exec_rd_exec_value)}};
 		4'b1011 : source_data <= {64{31'b0, exec_rd_scc_value}};
 		default: source_data <= {2048{1'bx}};
 	endcase
