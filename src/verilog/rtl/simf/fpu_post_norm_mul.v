@@ -288,7 +288,7 @@ module fpu_post_norm_mul(
    assign v_shl1 = (s_exp_10a[9] | !(|s_exp_10a)) ?
 		   1'b0 :
 		   (s_exp_10b[9] | !(|s_exp_10b)) ?
-		   {4'd0,s_zeros} - s_exp_10a :
+		   s_exp_10a - 10'd1 :
 		   s_exp_10b[8] ?
 		   1'b0 : {4'd0,s_zeros};
    
