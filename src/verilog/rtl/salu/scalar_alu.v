@@ -55,8 +55,12 @@ begin
                 24'h000005 : begin out_low = s1_low + s2_low*4 + 4; end
                 // s_cbranch_vccz  0x06
                 24'h000006 : begin out_low = s1_low + s2_low*4 + 4; end
+                // s_cbranch_vccnz 0x07
+                24'h000007 : begin out_low = s1_low + s2_low*4 + 4; end
                 // s_cbranch_execz 0x08
                 24'h000008 : begin out_low = s1_low + s2_low*4 + 4; end
+                // s_cbranch_execnz 0x09
+                24'h000009 : begin out_low = s1_low + s2_low*4 + 4; end
                 default : begin out_low = 32'bx; end
             endcase
         end
