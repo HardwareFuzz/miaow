@@ -109,7 +109,7 @@ module fpu_addsub(
 		    ((s_signa_i ^~ s_signb_i) & s_fpu_op_i);
    
    // sign of result
-   assign s_sign_o = ((s_fract_o == 28'd0) & !(s_signa_i & s_signb_i)) ? 1'b0 :
+   assign s_sign_o = ((s_fract_o == 28'd0) & !(s_signa_i & (s_fpu_op_i ^ s_signb_i))) ? 1'b0 :
 		     (!s_signa_i & (!fracta_gt_fractb & (fpu_op_i^s_signb_i)))|
 		     (s_signa_i & (fracta_gt_fractb | (fpu_op_i^s_signb_i)));
    
