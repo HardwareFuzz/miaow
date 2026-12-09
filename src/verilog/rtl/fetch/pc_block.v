@@ -2,6 +2,9 @@ module pc_block (
 	new_pc_init, 
 	wf_id, 
 	wr, 
+	dispatch_pc_init,
+	dispatch_wf_id,
+	dispatch_wr,
 	rd_en, 
 	wf_id_rd, 
 	pc_read2ibuff, 
@@ -14,6 +17,9 @@ parameter BITWIDTH = 32;
 input [31:0] new_pc_init;
 input [5:0] wf_id;
 input wr;
+input [31:0] dispatch_pc_init;
+input [5:0] dispatch_wf_id;
+input dispatch_wr;
 input clk, rst;
 input rd_en;
 input [5:0] wf_id_rd;
@@ -150,46 +156,46 @@ wire [32:0] data39, data_flop39;
                     33'd0;
   
    
-   assign data0=(wr & (wf_id==6'd0))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd0))?{1'b0,pc_read}:data_flop0;
-   assign data1=(wr & (wf_id==6'd1))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd1))?{1'b0,pc_read}:data_flop1;
-   assign data2=(wr & (wf_id==6'd2))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd2))?{1'b0,pc_read}:data_flop2;
-   assign data3=(wr & (wf_id==6'd3))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd3))?{1'b0,pc_read}:data_flop3;
-   assign data4=(wr & (wf_id==6'd4))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd4))?{1'b0,pc_read}:data_flop4;
-   assign data5=(wr & (wf_id==6'd5))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd5))?{1'b0,pc_read}:data_flop5;
-   assign data6=(wr & (wf_id==6'd6))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd6))?{1'b0,pc_read}:data_flop6;
-   assign data7=(wr & (wf_id==6'd7))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd7))?{1'b0,pc_read}:data_flop7;
-   assign data8=(wr & (wf_id==6'd8))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd8))?{1'b0,pc_read}:data_flop8;
-   assign data9=(wr & (wf_id==6'd9))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd9))?{1'b0,pc_read}:data_flop9;
-   assign data10=(wr & (wf_id==6'd10))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd10))?{1'b0,pc_read}:data_flop10;
-   assign data11=(wr & (wf_id==6'd11))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd11))?{1'b0,pc_read}:data_flop11;
-   assign data12=(wr & (wf_id==6'd12))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd12))?{1'b0,pc_read}:data_flop12;
-   assign data13=(wr & (wf_id==6'd13))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd13))?{1'b0,pc_read}:data_flop13;
-   assign data14=(wr & (wf_id==6'd14))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd14))?{1'b0,pc_read}:data_flop14;
-   assign data15=(wr & (wf_id==6'd15))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd15))?{1'b0,pc_read}:data_flop15;
-   assign data16=(wr & (wf_id==6'd16))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd16))?{1'b0,pc_read}:data_flop16;
-   assign data17=(wr & (wf_id==6'd17))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd17))?{1'b0,pc_read}:data_flop17;
-   assign data18=(wr & (wf_id==6'd18))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd18))?{1'b0,pc_read}:data_flop18;
-   assign data19=(wr & (wf_id==6'd19))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd19))?{1'b0,pc_read}:data_flop19;
-   assign data20=(wr & (wf_id==6'd20))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd20))?{1'b0,pc_read}:data_flop20;
-   assign data21=(wr & (wf_id==6'd21))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd21))?{1'b0,pc_read}:data_flop21;
-   assign data22=(wr & (wf_id==6'd22))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd22))?{1'b0,pc_read}:data_flop22;
-   assign data23=(wr & (wf_id==6'd23))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd23))?{1'b0,pc_read}:data_flop23;
-   assign data24=(wr & (wf_id==6'd24))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd24))?{1'b0,pc_read}:data_flop24;
-   assign data25=(wr & (wf_id==6'd25))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd25))?{1'b0,pc_read}:data_flop25;
-   assign data26=(wr & (wf_id==6'd26))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd26))?{1'b0,pc_read}:data_flop26;
-   assign data27=(wr & (wf_id==6'd27))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd27))?{1'b0,pc_read}:data_flop27;
-   assign data28=(wr & (wf_id==6'd28))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd28))?{1'b0,pc_read}:data_flop28;
-   assign data29=(wr & (wf_id==6'd29))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd29))?{1'b0,pc_read}:data_flop29;
-   assign data30=(wr & (wf_id==6'd30))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd30))?{1'b0,pc_read}:data_flop30;
-   assign data31=(wr & (wf_id==6'd31))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd31))?{1'b0,pc_read}:data_flop31;
-   assign data32=(wr & (wf_id==6'd32))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd32))?{1'b0,pc_read}:data_flop32;
-   assign data33=(wr & (wf_id==6'd33))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd33))?{1'b0,pc_read}:data_flop33;
-   assign data34=(wr & (wf_id==6'd34))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd34))?{1'b0,pc_read}:data_flop34;
-   assign data35=(wr & (wf_id==6'd35))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd35))?{1'b0,pc_read}:data_flop35;
-   assign data36=(wr & (wf_id==6'd36))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd36))?{1'b0,pc_read}:data_flop36;
-   assign data37=(wr & (wf_id==6'd37))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd37))?{1'b0,pc_read}:data_flop37;
-   assign data38=(wr & (wf_id==6'd38))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd38))?{1'b0,pc_read}:data_flop38;
-   assign data39=(wr & (wf_id==6'd39))? {1'b1,new_pc_init} :(rd_en & (wf_id_rd==6'd39))?{1'b0,pc_read}:data_flop39;
+   assign data0=(wr & (wf_id==6'd0))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd0))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd0))?{1'b0,pc_read}:data_flop0;
+   assign data1=(wr & (wf_id==6'd1))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd1))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd1))?{1'b0,pc_read}:data_flop1;
+   assign data2=(wr & (wf_id==6'd2))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd2))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd2))?{1'b0,pc_read}:data_flop2;
+   assign data3=(wr & (wf_id==6'd3))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd3))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd3))?{1'b0,pc_read}:data_flop3;
+   assign data4=(wr & (wf_id==6'd4))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd4))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd4))?{1'b0,pc_read}:data_flop4;
+   assign data5=(wr & (wf_id==6'd5))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd5))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd5))?{1'b0,pc_read}:data_flop5;
+   assign data6=(wr & (wf_id==6'd6))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd6))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd6))?{1'b0,pc_read}:data_flop6;
+   assign data7=(wr & (wf_id==6'd7))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd7))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd7))?{1'b0,pc_read}:data_flop7;
+   assign data8=(wr & (wf_id==6'd8))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd8))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd8))?{1'b0,pc_read}:data_flop8;
+   assign data9=(wr & (wf_id==6'd9))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd9))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd9))?{1'b0,pc_read}:data_flop9;
+   assign data10=(wr & (wf_id==6'd10))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd10))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd10))?{1'b0,pc_read}:data_flop10;
+   assign data11=(wr & (wf_id==6'd11))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd11))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd11))?{1'b0,pc_read}:data_flop11;
+   assign data12=(wr & (wf_id==6'd12))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd12))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd12))?{1'b0,pc_read}:data_flop12;
+   assign data13=(wr & (wf_id==6'd13))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd13))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd13))?{1'b0,pc_read}:data_flop13;
+   assign data14=(wr & (wf_id==6'd14))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd14))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd14))?{1'b0,pc_read}:data_flop14;
+   assign data15=(wr & (wf_id==6'd15))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd15))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd15))?{1'b0,pc_read}:data_flop15;
+   assign data16=(wr & (wf_id==6'd16))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd16))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd16))?{1'b0,pc_read}:data_flop16;
+   assign data17=(wr & (wf_id==6'd17))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd17))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd17))?{1'b0,pc_read}:data_flop17;
+   assign data18=(wr & (wf_id==6'd18))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd18))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd18))?{1'b0,pc_read}:data_flop18;
+   assign data19=(wr & (wf_id==6'd19))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd19))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd19))?{1'b0,pc_read}:data_flop19;
+   assign data20=(wr & (wf_id==6'd20))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd20))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd20))?{1'b0,pc_read}:data_flop20;
+   assign data21=(wr & (wf_id==6'd21))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd21))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd21))?{1'b0,pc_read}:data_flop21;
+   assign data22=(wr & (wf_id==6'd22))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd22))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd22))?{1'b0,pc_read}:data_flop22;
+   assign data23=(wr & (wf_id==6'd23))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd23))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd23))?{1'b0,pc_read}:data_flop23;
+   assign data24=(wr & (wf_id==6'd24))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd24))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd24))?{1'b0,pc_read}:data_flop24;
+   assign data25=(wr & (wf_id==6'd25))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd25))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd25))?{1'b0,pc_read}:data_flop25;
+   assign data26=(wr & (wf_id==6'd26))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd26))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd26))?{1'b0,pc_read}:data_flop26;
+   assign data27=(wr & (wf_id==6'd27))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd27))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd27))?{1'b0,pc_read}:data_flop27;
+   assign data28=(wr & (wf_id==6'd28))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd28))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd28))?{1'b0,pc_read}:data_flop28;
+   assign data29=(wr & (wf_id==6'd29))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd29))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd29))?{1'b0,pc_read}:data_flop29;
+   assign data30=(wr & (wf_id==6'd30))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd30))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd30))?{1'b0,pc_read}:data_flop30;
+   assign data31=(wr & (wf_id==6'd31))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd31))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd31))?{1'b0,pc_read}:data_flop31;
+   assign data32=(wr & (wf_id==6'd32))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd32))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd32))?{1'b0,pc_read}:data_flop32;
+   assign data33=(wr & (wf_id==6'd33))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd33))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd33))?{1'b0,pc_read}:data_flop33;
+   assign data34=(wr & (wf_id==6'd34))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd34))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd34))?{1'b0,pc_read}:data_flop34;
+   assign data35=(wr & (wf_id==6'd35))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd35))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd35))?{1'b0,pc_read}:data_flop35;
+   assign data36=(wr & (wf_id==6'd36))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd36))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd36))?{1'b0,pc_read}:data_flop36;
+   assign data37=(wr & (wf_id==6'd37))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd37))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd37))?{1'b0,pc_read}:data_flop37;
+   assign data38=(wr & (wf_id==6'd38))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd38))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd38))?{1'b0,pc_read}:data_flop38;
+   assign data39=(wr & (wf_id==6'd39))? {1'b1,new_pc_init} :(dispatch_wr & (dispatch_wf_id==6'd39))? {1'b1,dispatch_pc_init} :(rd_en & (wf_id_rd==6'd39))?{1'b0,pc_read}:data_flop39;
    
 
 endmodule

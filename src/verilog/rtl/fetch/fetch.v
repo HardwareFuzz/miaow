@@ -90,9 +90,7 @@ wire [5:0] buff_tag_sch;
 wire [32:0] buff_addr_init;
 wire [5:0] new_wfid;
 
-wire branch_wr, pcblk_wr;
-wire [31:0] pcblk_pc;
-wire [5:0] pcblk_wfid;
+wire branch_wr;
 
 assign buff_rd_en = fetch_instr_en;
 assign wave_basereg_wfid = new_wfid;
@@ -106,9 +104,6 @@ assign vacant_reg_wr = (wr | issue_wf_done_en);
 assign buff_addr = buff_addr_init[31:0];
 
 assign branch_wr = salu_branch_en & salu_branch_taken;
-assign pcblk_pc = branch_wr ? salu_branch_pc_value : start_pc_dispatch;
-assign pcblk_wfid = branch_wr ? salu_branch_wfid : new_wfid;
-assign pcblk_wr = branch_wr | wr;
 
 // tracemon signals
 assign tracemon_dispatch = wf_dispatch;
@@ -157,7 +152,8 @@ round_robin scheduler (
 );
 
 pc_block pcb1 (
-      pcblk_pc, pcblk_wfid, pcblk_wr,
+      salu_branch_pc_value, salu_branch_wfid, branch_wr,
+      start_pc_dispatch, new_wfid, wr,
       fetch_instr_en, buff_tag_sch,
       buff_addr_init, clk, rst
 );
