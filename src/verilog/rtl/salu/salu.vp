@@ -106,6 +106,8 @@ module salu(
 
    //**CHANGE add wires for new controller ports
    wire          salu2sgpr_req, salu2sgpr_req_i, salu2sgpr_req_ii;
+   wire          cmov_skip, cmov_skip_i, cmov_skip_ii, salu2sgpr_req_eff;
+   wire [31:0]   m0_val_i, m0_val_ii;
    //**
 
    ///////////////////////////////////////////////////////
@@ -245,17 +247,36 @@ module salu(
 			     clk, rst
 			     );
 
+   // S_CMOV_B32 (SOP1 0x05) with SCC == 0 must preserve SDST without
+   // suppressing completion/scoreboard release signals.
+   assign cmov_skip = alu_select_i_flopped & (opcode_i == {8'h02, 24'h000005}) & ~exec_rd_scc_value_i;
+   assign salu2sgpr_req_eff = salu2sgpr_req & ~cmov_skip;
+
    // Stage 2: Latching control signals
    regfile #(97) salu_decode(
 			     { alu_select_i_flopped, dest_reg_i, wfid_i,
 			       instr_pc_i, alu_control, exec_en, vcc_en, scc_en,
 			       m0_en, sgpr_en, vcc_wordsel, exec_wordsel,
-			       branch_en, branch_taken, exec_sgpr_cpy, bit64_op, salu2sgpr_req },
+			       branch_en, branch_taken, exec_sgpr_cpy, bit64_op, salu2sgpr_req_eff },
 			     1'b1,
 			     { alu_select_ii, dest_reg_ii, wfid_ii,
 			       instr_pc_ii, alu_control_i, exec_en_i, vcc_en_i, scc_en_i,
 			       m0_en_i, sgpr_en_i, vcc_wordsel_i, exec_wordsel_i,
 			       branch_en_i, branch_taken_i, exec_sgpr_cpy_i, bit64_op_i, salu2sgpr_req_i },
+			     clk, rst
+			     );
+
+   regfile #(33) cmov_stage2(
+			     { cmov_skip, exec_rd_m0_value_i },
+			     1'b1,
+			     { cmov_skip_i, m0_val_i },
+			     clk, rst
+			     );
+
+   regfile #(33) cmov_stage3(
+			     { cmov_skip_i, m0_val_i },
+			     1'b1,
+			     { cmov_skip_ii, m0_val_ii },
 			     clk, rst
 			     );
 
@@ -294,7 +315,7 @@ module salu(
    //**ADD two ports for salu2sgpr_request and rfa2salu_req_hold
    //controller
 
-   assign rfa2salu_req_hold = (salu2sgpr_req_ii | salu2sgpr_req_i | salu2sgpr_req) ? 1'b1: 1'b0;
+   assign rfa2salu_req_hold = (salu2sgpr_req_ii | salu2sgpr_req_i | salu2sgpr_req_eff) ? 1'b1: 1'b0;
    salu_controller scontrol(
 			    .control_en(alu_select_i_flopped), .dst_reg(dest_reg_i), .opcode(opcode_i), 
                             .alu_control(alu_control), .branch_on_cc(branch_on_cc), .exec_en(exec_en), 
@@ -320,15 +341,17 @@ module salu(
    assign sgpr_dest_data = exec_sgpr_cpy_ii ? exec_val_ii : dest_data;
 
    // Exec signals
-   assign exec_wr_exec_value = (exec_wordsel_ii == 2'b11) ?
+   assign exec_wr_exec_value = cmov_skip_ii ? exec_val_ii :
+			       (exec_wordsel_ii == 2'b11) ?
 			       dest_data : (exec_wordsel_ii == 2'b10) ?
 			       {dest_data[31:0], exec_val_ii[31:0]} : (exec_wordsel_ii == 2'b01) ?
 			       {exec_val_ii[63:32], dest_data[31:0]} : exec_val_ii;
-   assign exec_wr_vcc_value = (vcc_wordsel_ii == 2'b11) ?
+   assign exec_wr_vcc_value = cmov_skip_ii ? vcc_val_ii :
+			      (vcc_wordsel_ii == 2'b11) ?
 			      dest_data : (vcc_wordsel_ii == 2'b10) ?
 			      {dest_data[31:0], vcc_val_ii[31:0]} : (vcc_wordsel_ii == 2'b01) ?
 			      {vcc_val_ii[63:32], dest_data[31:0]} : vcc_val_ii;
-   assign exec_wr_m0_value = dest_data[31:0];
+   assign exec_wr_m0_value = cmov_skip_ii ? m0_val_ii : dest_data[31:0];
    assign exec_wr_wfid = sgpr_instr_done_wfid;
 
    // Branch signals

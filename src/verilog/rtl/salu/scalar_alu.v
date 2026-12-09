@@ -36,7 +36,7 @@ assign s2_low = s2[31:0];
 
 assign out = b64_op ? {out_hi, out_low} : {32'bx, out_low};
 
-always@(s1 or s2 or control)
+always@(*)
 begin
     // setting out for instructions
     casex(control[31:24])
@@ -76,9 +76,8 @@ begin
                 24'h000004 : begin {out_hi, out_low} = s1; end
 		// s_cmov_b32	0x05
 		24'h000005 : begin
-			       if(scc) begin
-				 out_low <= s1_low;
-			 	end
+			       out_low = scc ? s1_low : 32'b0;
+			       out_hi = 32'bx;
 			     end
                 // s_not_b32    0x07
                 24'h000007 : begin
