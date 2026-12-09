@@ -75,6 +75,76 @@ module simf_alu
                .snan_o()
                );
 
+   function [31:0] f32_sqrt;
+      input [31:0] x;
+      reg        sign;
+      reg [7:0]  exp;
+      reg [22:0] frac;
+      reg [23:0] norm_mant;
+      integer    eff_exp;
+      reg [49:0] rad;
+      reg [51:0] rem;
+      reg [24:0] q;
+      reg [51:0] trial;
+      reg [7:0]  res_exp;
+      reg [23:0] mant_round;
+      reg        round_up;
+      integer    i;
+      begin
+         sign = x[31];
+         exp  = x[30:23];
+         frac = x[22:0];
+         if (exp == 8'hFF && frac != 23'd0) begin
+            f32_sqrt = 32'h7FC0_0000;
+         end else if (exp == 8'h00 && frac == 23'd0) begin
+            f32_sqrt = {sign, 31'd0};
+         end else if (sign) begin
+            f32_sqrt = 32'h7FC0_0000;
+         end else if (exp == 8'hFF) begin
+            f32_sqrt = 32'h7F80_0000;
+         end else begin
+            if (exp == 8'h00) begin
+               norm_mant = {1'b0, frac};
+               eff_exp   = -126;
+               for (i = 0; i < 23; i = i + 1) begin
+                  if (!norm_mant[23]) begin
+                     norm_mant = {norm_mant[22:0], 1'b0};
+                     eff_exp   = eff_exp - 1;
+                  end
+               end
+            end else begin
+               norm_mant = {1'b1, frac};
+               eff_exp   = {24'd0, exp} - 127;
+            end
+            if (eff_exp[0] == 1'b0) begin
+               rad = {1'b0, norm_mant, 25'd0};
+            end else begin
+               rad = {norm_mant, 26'd0};
+            end
+            res_exp = eff_exp[8:1] + 8'd127;
+            rem = 52'd0;
+            q   = 25'd0;
+            for (i = 0; i < 25; i = i + 1) begin
+               rem   = {rem[49:0], rad[49:48]};
+               rad   = {rad[47:0], 2'b00};
+               trial = {25'd0, q, 2'b01};
+               if (rem >= trial) begin
+                  rem = rem - trial;
+                  q   = {q[23:0], 1'b1};
+               end else begin
+                  q   = {q[23:0], 1'b0};
+               end
+            end
+            round_up   = q[0] & ((|rem) | q[1]);
+            mant_round = {1'b0, q[23:1]} + {23'd0, round_up};
+            if (mant_round[23])
+               f32_sqrt = {1'b0, res_exp + 8'd1, 23'd0};
+            else
+               f32_sqrt = {1'b0, res_exp, mant_round[22:0]};
+         end
+      end
+   endfunction
+
    assign alu_sgpr_dest_data = alu_dest_vcc_value;
 
    // Two-phase multiply-then-add sequencing for V_MAC_F32, V_MADMK_F32, V_MAD_F32
@@ -652,6 +722,16 @@ module simf_alu
                alu_vgpr_dest_data <= fpu_output_o;
                alu_dest_vcc_value <= alu_source_vcc_value;
            end
+         {1'b1, `ALU_VOP1_FORMAT, 12'h033} : //V_SQRT_F32
+            begin
+               alu_done <= 1'b1;
+               fpu_start_i <= 1'b0;
+               fpu_op_i <= 3'b000;
+               fpu_opa_i <= 32'b0;
+               fpu_opb_i <= 32'b0;
+               alu_vgpr_dest_data <= f32_sqrt(final_source1_data);
+               alu_dest_vcc_value <= alu_source_vcc_value;
+            end
          default :
             begin
                alu_done <= 1'b1;
