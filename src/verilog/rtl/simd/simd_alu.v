@@ -59,9 +59,9 @@ module simd_alu
    reg [31:0] abs_unsigned_source1_data;
    reg [31:0] abs_unsigned_source2_data;
    reg [31:0] abs_unsigned_source3_data;
-   reg [31:0] final_signed_source1_data;
-   reg [31:0] final_signed_source2_data;
-   reg [31:0] final_signed_source3_data;
+   reg signed [31:0] final_signed_source1_data;
+   reg signed [31:0] final_signed_source2_data;
+   reg signed [31:0] final_signed_source3_data;
    reg [31:0] final_unsigned_source1_data;
    reg [31:0] final_unsigned_source2_data;
    reg [31:0] final_unsigned_source3_data;
@@ -144,12 +144,12 @@ module simd_alu
          {1'b1, `ALU_VOP2_FORMAT, 12'h025} : //VOP2: V_ADD_I32
             begin
                alu_done <= 1'b1;
-               {alu_dest_vcc_value, alu_vgpr_dest_data} <= final_signed_source1_data + final_signed_source2_data;
+               {alu_dest_vcc_value, alu_vgpr_dest_data} <= {1'b0, final_signed_source1_data} + {1'b0, final_signed_source2_data};
            end
          {1'b1, `ALU_VOP2_FORMAT, 12'h026} : //VOP2: V_SUB_I32
             begin
                alu_done <= 1'b1;
-               {alu_dest_vcc_value, alu_vgpr_dest_data} <= final_signed_source1_data - final_signed_source2_data;
+               {alu_dest_vcc_value, alu_vgpr_dest_data} <= {1'b0, final_signed_source1_data} - {1'b0, final_signed_source2_data};
            end
          {1'b1, `ALU_VOP2_FORMAT, 12'h01B} : //VOP2: V_AND_B32
             begin
@@ -184,7 +184,7 @@ module simd_alu
          {1'b1, `ALU_VOP2_FORMAT, 12'h018} : //VOP2: V_ASHRREV_I32 - VIN
             begin
                alu_done <= 1'b1;
-               alu_vgpr_dest_data <= final_signed_source2_data >> final_signed_source1_data[4:0];
+               alu_vgpr_dest_data <= final_signed_source2_data >>> final_signed_source1_data[4:0];
                alu_dest_vcc_value <= alu_source_vcc_value;
            end
          {1'b1, `ALU_VOP2_FORMAT, 12'h014} : //VOP2: V_MAX_U32
@@ -211,7 +211,7 @@ module simd_alu
                alu_vgpr_dest_data <= (final_unsigned_source1_data <= final_unsigned_source2_data) ? final_unsigned_source1_data : final_unsigned_source2_data;
                alu_dest_vcc_value <= alu_source_vcc_value;
            end
-         {1'b1, `ALU_VOP2_FORMAT, 12'h113} : //VOP3A: V_MIN_U32
+         {1'b1, `ALU_VOP3A_FORMAT, 12'h113} : //VOP3A: V_MIN_U32
             begin
                alu_done <= 1'b1;
                alu_vgpr_dest_data <= (final_unsigned_source1_data <= final_unsigned_source2_data) ? final_unsigned_source1_data : final_unsigned_source2_data;
@@ -473,7 +473,7 @@ module simd_alu
          {1'b1, `ALU_VOP2_FORMAT, 12'h027} : //VOP2: V_SUBREV_I32 - VIN
             begin
                alu_done <= 1'b1;
-               {alu_dest_vcc_value, alu_vgpr_dest_data} <= final_signed_source2_data - final_signed_source1_data;
+               {alu_dest_vcc_value, alu_vgpr_dest_data} <= {1'b0, final_signed_source2_data} - {1'b0, final_signed_source1_data};
 						end
          default :
             begin
