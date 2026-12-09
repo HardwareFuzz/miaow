@@ -170,15 +170,16 @@ module salu(
 
    // Data mux selection signas will arrive with the data, therefore
    // use delayed addr signals
-   assign sgpr_rd1 = ~source_reg1_i_flopped[9];
-   assign vcc_rd1 = (source_reg1_i_flopped[7:0] == 8'h01);
-   assign exec_rd1 = (source_reg1_i_flopped[7:0] == 8'h08);
+   assign sgpr_rd1 = (source_reg1_i_flopped[11:9] == 3'b110);
+   assign vcc_rd1 = (source_reg1_i_flopped[11:9] == 3'b111) && (source_reg1_i_flopped[7:0] == 8'h01);
+   assign exec_rd1 = (source_reg1_i_flopped[11:9] == 3'b111) && (source_reg1_i_flopped[7:0] == 8'h08);
 
    assign source1_value[63:32] = bit64_op ?
 				 sgpr_rd1 ? sgpr_source1_data_i[63:32] :
-				 ((exec_rd1 ? exec_rd_exec_value_i[63:32] :
-				   (vcc_rd1 ? exec_rd_vcc_value_i[63:32] : 32'bx)))
-				   : 32'bx;
+				 (exec_rd1 ? exec_rd_exec_value_i[63:32] :
+				  (vcc_rd1 ? exec_rd_vcc_value_i[63:32] :
+				   (~source_reg1_i_flopped[11] ? {32{source1_value[31]}} : 32'bx)))
+				 : 32'bx;
 
    assign source1_value[31:0] =
 			       branch_en ? instr_pc_i :
@@ -190,15 +191,16 @@ module salu(
 				) : (source_reg1_i_flopped[10:0]==11'h7FF) ?
 			       imm_value1_i : { {22{source_reg1_i_flopped[9]}}, source_reg1_i_flopped[9:0] };
 
-   assign sgpr_rd2 = ~source_reg2_i_flopped[9];
-   assign vcc_rd2 = (source_reg2_i_flopped[7:0] == 8'h01);
-   assign exec_rd2 = (source_reg2_i_flopped[7:0] == 8'h08);
+   assign sgpr_rd2 = (source_reg2_i_flopped[11:9] == 3'b110);
+   assign vcc_rd2 = (source_reg2_i_flopped[11:9] == 3'b111) && (source_reg2_i_flopped[7:0] == 8'h01);
+   assign exec_rd2 = (source_reg2_i_flopped[11:9] == 3'b111) && (source_reg2_i_flopped[7:0] == 8'h08);
 
    assign source2_value[63:32] = bit64_op ?
 				 sgpr_rd2 ? sgpr_source2_data_i[63:32] :
-				 ((exec_rd2 ? exec_rd_exec_value_i[63:32] :
-				   (vcc_rd2 ? exec_rd_vcc_value_i[63:32] : 32'bx)))
-				   : 32'bx;
+				 (exec_rd2 ? exec_rd_exec_value_i[63:32] :
+				  (vcc_rd2 ? exec_rd_vcc_value_i[63:32] :
+				   ((snd_src_imm || ~source_reg2_i_flopped[11]) ? {32{source2_value[31]}} : 32'bx)))
+				 : 32'bx;
 
    assign source2_value[31:0] =
 			       snd_src_imm ? { {16{imm_value0_i[15]}}, imm_value0_i } :
