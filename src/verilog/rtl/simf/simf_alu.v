@@ -76,6 +76,35 @@ module simf_alu
                );
 
    assign alu_sgpr_dest_data = alu_dest_vcc_value;
+
+   // Two-phase multiply-then-add sequencing for V_MAC_F32, V_MADMK_F32, V_MAD_F32
+   wire is_mad_op = alu_source_exec_value &&
+                    ((alu_control[31:24] == `ALU_VOP2_FORMAT &&
+                      (alu_control[11:0] == 12'h01F || alu_control[11:0] == 12'h020)) ||
+                     (alu_control[31:24] == `ALU_VOP3A_FORMAT && alu_control[11:0] == 12'h141));
+   reg        mad_add_phase;
+   reg        mad_done_reg;
+   reg [31:0] mad_prod_reg;
+   reg [31:0] mad_result_reg;
+
+   always @(posedge clk or posedge rst) begin
+      if (rst) begin
+         mad_add_phase  <= 1'b0;
+         mad_done_reg   <= 1'b0;
+         mad_prod_reg   <= 32'b0;
+         mad_result_reg <= 32'b0;
+      end else if (alu_start || !is_mad_op) begin
+         mad_add_phase  <= 1'b0;
+         mad_done_reg   <= 1'b0;
+      end else if (!mad_add_phase && !mad_done_reg && fpu_ready_o) begin
+         mad_add_phase  <= 1'b1;
+         mad_prod_reg   <= fpu_output_o;
+      end else if (mad_add_phase && fpu_ready_o) begin
+         mad_add_phase  <= 1'b0;
+         mad_done_reg   <= 1'b1;
+         mad_result_reg <= fpu_output_o;
+      end
+   end
    
    
    always @* begin
@@ -174,130 +203,117 @@ module simf_alu
                alu_vgpr_dest_data <= fpu_output_o;
                alu_dest_vcc_value <= alu_source_vcc_value;
            end
-         {1'b1, `ALU_VOP2_FORMAT, 12'h01F} : //V_MAC_F32 - VIN
+         {1'b1, `ALU_VOP2_FORMAT, 12'h01F} : //V_MAC_F32
             begin
                alu_dest_vcc_value <= alu_source_vcc_value;
-							 alu_vgpr_dest_data <= temp_dest_data + alu_source3_data;
-					
-							 fpu_start_i <= alu_start;
-							 fpu_op_i <= 3'b010;
-							 fpu_opa_i <= final_source1_data;
-							 fpu_opb_i <= final_source2_data;
-							 temp_dest_data <= fpu_output_o;
-							 alu_done <= fpu_ready_o;
-
-							/*
-								 casex(fpu_ready_o)
-								1'b0 :
-									begin
-										fpu_start_i <= alu_start;
-										fpu_op_i <= 3'b010;
-										fpu_opa_i <= final_source1_data;
-										fpu_opb_i <= final_source2_data;
-										temp_dest_data <= fpu_output_o;
-										alu_done <= 1'b0;
-									end
-								1'b1 :
-									begin
-										fpu_start_i <= 1'b1;
-										fpu_op_i <= 3'b000;
-										fpu_opa_i <= temp_dest_data;
-										fpu_opb_i <= final_source3_data;
-									  temp_dest_data <= fpu_output_o;	
-										alu_done <= fpu_ready_o;
-									end
-								default :
-									begin
-               			fpu_start_i <= 1'b0;
-               			fpu_op_i <= 3'b000;
-               			fpu_opa_i <= 32'b0;
-               			fpu_opb_i <= 32'b0;
-               			temp_dest_data <= {32{1'bx}};
-										alu_done <= 1'b1;
-           				end
-							endcase
-							*/
-						 	
-						end
-         {1'b1, `ALU_VOP2_FORMAT, 12'h020} : //V_MADMK_F32 - VIN
+               alu_vgpr_dest_data <= mad_done_reg ? mad_result_reg : fpu_output_o;
+               if (alu_start) begin
+                  fpu_start_i <= 1'b1;
+                  fpu_op_i    <= 3'b010;
+                  fpu_opa_i   <= final_source1_data;
+                  fpu_opb_i   <= final_source2_data;
+                  alu_done    <= 1'b0;
+               end else if (mad_done_reg) begin
+                  fpu_start_i <= 1'b0;
+                  fpu_op_i    <= 3'b000;
+                  fpu_opa_i   <= mad_prod_reg;
+                  fpu_opb_i   <= final_source3_data;
+                  alu_done    <= 1'b1;
+               end else if (!mad_add_phase) begin
+                  if (fpu_ready_o) begin
+                     fpu_start_i <= 1'b1;
+                     fpu_op_i    <= 3'b000;
+                     fpu_opa_i   <= fpu_output_o;
+                     fpu_opb_i   <= final_source3_data;
+                  end else begin
+                     fpu_start_i <= 1'b0;
+                     fpu_op_i    <= 3'b010;
+                     fpu_opa_i   <= final_source1_data;
+                     fpu_opb_i   <= final_source2_data;
+                  end
+                  alu_done <= 1'b0;
+               end else begin
+                  fpu_start_i <= 1'b0;
+                  fpu_op_i    <= 3'b000;
+                  fpu_opa_i   <= mad_prod_reg;
+                  fpu_opb_i   <= final_source3_data;
+                  alu_done    <= fpu_ready_o;
+               end
+            end
+         {1'b1, `ALU_VOP2_FORMAT, 12'h020} : //V_MADMK_F32
             begin
                alu_dest_vcc_value <= alu_source_vcc_value;
-							 alu_vgpr_dest_data <= temp_dest_data + alu_source2_data;
-						
-							 fpu_start_i <= alu_start;
-							 fpu_op_i <= 3'b010;
-							 fpu_opa_i <= final_source1_data;
-							 fpu_opb_i <= final_source3_data;
-							 temp_dest_data <= fpu_output_o;
-							 alu_done <= fpu_ready_o;
-
-							 /*
-							 casex(fpu_ready_o)
-								1'b0 :
-									begin
-										fpu_start_i <= alu_start;
-										fpu_op_i <= 3'b010;
-										fpu_opa_i <= final_source1_data;
-										fpu_opb_i <= final_source3_data;
-										temp_dest_data <= fpu_output_o;
-										alu_done <= 1'b0;
-									end
-								1'b1 :
-									begin
-										fpu_start_i <= 1'b1;
-										fpu_op_i <= 3'b000;
-										fpu_opa_i <= temp_dest_data;
-										fpu_opb_i <= final_source2_data;
-									  temp_dest_data <= fpu_output_o;	
-										alu_done <= 1'b1;
-									end
-								default :
-									begin
-               			fpu_start_i <= 1'b0;
-               			fpu_op_i <= 3'b000;
-               			fpu_opa_i <= 32'b0;
-               			fpu_opb_i <= 32'b0;
-               			temp_dest_data <= {32{1'bx}};
-										alu_done <= 1'b1;
-           				end
-							endcase
-							*/
-						end
-         {1'b1, `ALU_VOP3A_FORMAT, 12'h141} : //V_MAD_F32 - VIN
+               alu_vgpr_dest_data <= mad_done_reg ? mad_result_reg : fpu_output_o;
+               if (alu_start) begin
+                  fpu_start_i <= 1'b1;
+                  fpu_op_i    <= 3'b010;
+                  fpu_opa_i   <= final_source1_data;
+                  fpu_opb_i   <= final_source3_data;
+                  alu_done    <= 1'b0;
+               end else if (mad_done_reg) begin
+                  fpu_start_i <= 1'b0;
+                  fpu_op_i    <= 3'b000;
+                  fpu_opa_i   <= mad_prod_reg;
+                  fpu_opb_i   <= final_source2_data;
+                  alu_done    <= 1'b1;
+               end else if (!mad_add_phase) begin
+                  if (fpu_ready_o) begin
+                     fpu_start_i <= 1'b1;
+                     fpu_op_i    <= 3'b000;
+                     fpu_opa_i   <= fpu_output_o;
+                     fpu_opb_i   <= final_source2_data;
+                  end else begin
+                     fpu_start_i <= 1'b0;
+                     fpu_op_i    <= 3'b010;
+                     fpu_opa_i   <= final_source1_data;
+                     fpu_opb_i   <= final_source3_data;
+                  end
+                  alu_done <= 1'b0;
+               end else begin
+                  fpu_start_i <= 1'b0;
+                  fpu_op_i    <= 3'b000;
+                  fpu_opa_i   <= mad_prod_reg;
+                  fpu_opb_i   <= final_source2_data;
+                  alu_done    <= fpu_ready_o;
+               end
+            end
+         {1'b1, `ALU_VOP3A_FORMAT, 12'h141} : //V_MAD_F32
             begin
                alu_dest_vcc_value <= alu_source_vcc_value;
-							 alu_vgpr_dest_data <= temp_dest_data;
-							 
-							 casex(fpu_ready_o)
-								1'b0 :
-									begin
-										fpu_start_i <= alu_start;
-										fpu_op_i <= 3'b010;
-										fpu_opa_i <= final_source1_data;
-										fpu_opb_i <= final_source2_data;
-										temp_dest_data <= fpu_output_o;
-										alu_done <= 1'b0;
-									end
-								1'b1 :
-									begin
-										fpu_start_i <= 1'b1;
-										fpu_op_i <= 3'b000;
-										fpu_opa_i <= temp_dest_data;
-										fpu_opb_i <= final_source3_data;
-									  temp_dest_data <= fpu_output_o;	
-										alu_done <= 1'b1;
-									end
-								default :
-									begin
-               			fpu_start_i <= 1'b0;
-               			fpu_op_i <= 3'b000;
-               			fpu_opa_i <= 32'b0;
-               			fpu_opb_i <= 32'b0;
-               			temp_dest_data <= {32{1'bx}};
-										alu_done <= 1'b1;
-           				end
-							endcase
-						end
+               alu_vgpr_dest_data <= mad_done_reg ? mad_result_reg : fpu_output_o;
+               if (alu_start) begin
+                  fpu_start_i <= 1'b1;
+                  fpu_op_i    <= 3'b010;
+                  fpu_opa_i   <= final_source1_data;
+                  fpu_opb_i   <= final_source2_data;
+                  alu_done    <= 1'b0;
+               end else if (mad_done_reg) begin
+                  fpu_start_i <= 1'b0;
+                  fpu_op_i    <= 3'b000;
+                  fpu_opa_i   <= mad_prod_reg;
+                  fpu_opb_i   <= final_source3_data;
+                  alu_done    <= 1'b1;
+               end else if (!mad_add_phase) begin
+                  if (fpu_ready_o) begin
+                     fpu_start_i <= 1'b1;
+                     fpu_op_i    <= 3'b000;
+                     fpu_opa_i   <= fpu_output_o;
+                     fpu_opb_i   <= final_source3_data;
+                  end else begin
+                     fpu_start_i <= 1'b0;
+                     fpu_op_i    <= 3'b010;
+                     fpu_opa_i   <= final_source1_data;
+                     fpu_opb_i   <= final_source2_data;
+                  end
+                  alu_done <= 1'b0;
+               end else begin
+                  fpu_start_i <= 1'b0;
+                  fpu_op_i    <= 3'b000;
+                  fpu_opa_i   <= mad_prod_reg;
+                  fpu_opb_i   <= final_source3_data;
+                  alu_done    <= fpu_ready_o;
+               end
+            end
          {1'b1, `ALU_VOPC_FORMAT, 12'h000} : //V_CMP_F_F32
             begin
                alu_done <= 1'b1;
