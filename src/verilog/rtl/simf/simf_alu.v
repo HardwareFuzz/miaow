@@ -101,7 +101,25 @@ module simf_alu
       endcase
    end // always @ (...
 
-	
+   wire f32_a_nan = (final_source1_data[30:23] == 8'hFF) && (final_source1_data[22:0] != 23'd0);
+   wire f32_b_nan = (final_source2_data[30:23] == 8'hFF) && (final_source2_data[22:0] != 23'd0);
+   wire f32_any_nan = f32_a_nan || f32_b_nan;
+   wire f32_both_zero = (final_source1_data[30:0] == 31'd0) && (final_source2_data[30:0] == 31'd0);
+   wire f32_eq = !f32_any_nan && (f32_both_zero || (final_source1_data == final_source2_data));
+   wire f32_lt = !f32_any_nan && !f32_both_zero && (
+                    (final_source1_data[31] && !final_source2_data[31]) ||
+                    (!final_source1_data[31] && !final_source2_data[31] && (final_source1_data[30:0] < final_source2_data[30:0])) ||
+                    (final_source1_data[31] && final_source2_data[31] && (final_source1_data[30:0] > final_source2_data[30:0]))
+                 );
+   wire f32_gt = !f32_any_nan && !f32_both_zero && (
+                    (!final_source1_data[31] && final_source2_data[31]) ||
+                    (!final_source1_data[31] && !final_source2_data[31] && (final_source1_data[30:0] > final_source2_data[30:0])) ||
+                    (final_source1_data[31] && final_source2_data[31] && (final_source1_data[30:0] < final_source2_data[30:0]))
+                 );
+   wire f32_le = f32_lt || f32_eq;
+   wire f32_ge = f32_gt || f32_eq;
+   wire f32_lg = f32_lt || f32_gt;
+
    always @* begin
       casex({alu_source_exec_value, alu_control[31:24], alu_control[11:0]})
          {1'b0, 8'h??, 12'h???} : //EXEC disabled
@@ -151,7 +169,7 @@ module simf_alu
                fpu_op_i <= 3'bxxx;
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
-               alu_vgpr_dest_data <= (final_source1_data >= final_source2_data) ? final_source1_data : final_source2_data;
+               alu_vgpr_dest_data <= f32_a_nan ? final_source2_data : (f32_b_nan ? final_source1_data : (f32_both_zero ? ((final_source1_data[31] && final_source2_data[31]) ? 32'h8000_0000 : 32'h0000_0000) : (f32_ge ? final_source1_data : final_source2_data)));
                alu_dest_vcc_value <= alu_source_vcc_value;
 						end
          {1'b1, `ALU_VOP1_FORMAT, 12'h02A} : //V_RCP_F32  - VIN
@@ -316,7 +334,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data < final_source2_data);
+               alu_dest_vcc_value <= f32_lt;
            end
          {1'b1, `ALU_VOPC_FORMAT, 12'h002} : //V_CMP_EQ_F32
             begin
@@ -326,7 +344,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data == final_source2_data);
+               alu_dest_vcc_value <= f32_eq;
            end
          {1'b1, `ALU_VOPC_FORMAT, 12'h003} : //V_CMP_LE_F32
             begin
@@ -336,7 +354,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data <= final_source2_data);
+               alu_dest_vcc_value <= f32_le;
            end
          {1'b1, `ALU_VOPC_FORMAT, 12'h004} : //V_CMP_GT_F32
             begin
@@ -346,7 +364,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data > final_source2_data);
+               alu_dest_vcc_value <= f32_gt;
            end
          {1'b1, `ALU_VOPC_FORMAT, 12'h005} : //V_CMP_LG_F32
             begin
@@ -356,7 +374,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data != final_source2_data);
+               alu_dest_vcc_value <= f32_lg;
            end
          {1'b1, `ALU_VOPC_FORMAT, 12'h006} : //V_CMP_GE_F32
             begin
@@ -366,7 +384,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data >= final_source2_data);
+               alu_dest_vcc_value <= f32_ge;
            end
          {1'b1, `ALU_VOPC_FORMAT, 12'h009} : //V_CMP_NGE_F32
             begin
@@ -376,7 +394,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= !(final_source1_data >= final_source2_data);
+               alu_dest_vcc_value <= !f32_ge;
            end
          {1'b1, `ALU_VOPC_FORMAT, 12'h00A} : //V_CMP_NLG_F32
             begin
@@ -386,7 +404,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data == final_source2_data);
+               alu_dest_vcc_value <= !f32_lg;
            end
          {1'b1, `ALU_VOPC_FORMAT, 12'h00B} : //V_CMP_NGT_F32
             begin
@@ -396,7 +414,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= !(final_source1_data > final_source2_data);
+               alu_dest_vcc_value <= !f32_gt;
            end
          {1'b1, `ALU_VOPC_FORMAT, 12'h00C} : //V_CMP_NLE_F32
             begin
@@ -406,7 +424,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= !(final_source1_data <= final_source2_data);
+               alu_dest_vcc_value <= !f32_le;
            end
          {1'b1, `ALU_VOPC_FORMAT, 12'h00D} : //V_CMP_NEQ_F32
             begin
@@ -416,7 +434,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data != final_source2_data);
+               alu_dest_vcc_value <= !f32_eq;
            end
          {1'b1, `ALU_VOPC_FORMAT, 12'h00E} : //V_CMP_NLT_F32
             begin
@@ -426,7 +444,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= !(final_source1_data < final_source2_data);
+               alu_dest_vcc_value <= !f32_lt;
            end
          {1'b1, `ALU_VOPC_FORMAT, 12'h00F} : //V_CMP_TRU_F32
             begin
@@ -456,7 +474,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data < final_source2_data);
+               alu_dest_vcc_value <= f32_lt;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h002} : //V_CMP_EQ_F32
             begin
@@ -466,7 +484,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data == final_source2_data);
+               alu_dest_vcc_value <= f32_eq;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h003} : //V_CMP_LE_F32
             begin
@@ -476,7 +494,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data <= final_source2_data);
+               alu_dest_vcc_value <= f32_le;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h004} : //V_CMP_GT_F32
             begin
@@ -486,7 +504,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data > final_source2_data);
+               alu_dest_vcc_value <= f32_gt;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h005} : //V_CMP_LG_F32
             begin
@@ -496,7 +514,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data != final_source2_data);
+               alu_dest_vcc_value <= f32_lg;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h006} : //V_CMP_GE_F32
             begin
@@ -506,7 +524,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data >= final_source2_data);
+               alu_dest_vcc_value <= f32_ge;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h009} : //V_CMP_NGE_F32
             begin
@@ -516,7 +534,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= !(final_source1_data >= final_source2_data);
+               alu_dest_vcc_value <= !f32_ge;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h00A} : //V_CMP_NLG_F32
             begin
@@ -526,7 +544,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data == final_source2_data);
+               alu_dest_vcc_value <= !f32_lg;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h00B} : //V_CMP_NGT_F32
             begin
@@ -536,7 +554,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= !(final_source1_data > final_source2_data);
+               alu_dest_vcc_value <= !f32_gt;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h00C} : //V_CMP_NLE_F32
             begin
@@ -546,7 +564,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= !(final_source1_data <= final_source2_data);
+               alu_dest_vcc_value <= !f32_le;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h00D} : //V_CMP_NEQ_F32
             begin
@@ -556,7 +574,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= (final_source1_data != final_source2_data);
+               alu_dest_vcc_value <= !f32_eq;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h00E} : //V_CMP_NLT_F32
             begin
@@ -566,7 +584,7 @@ module simf_alu
                fpu_opa_i <= {32{1'bx}};
                fpu_opb_i <= {32{1'bx}};
                alu_vgpr_dest_data <= {32{1'bx}};
-               alu_dest_vcc_value <= !(final_source1_data < final_source2_data);
+               alu_dest_vcc_value <= !f32_lt;
            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h00F} : //V_CMP_TRU_F32
             begin
@@ -603,8 +621,8 @@ module simf_alu
                alu_done <= fpu_ready_o;
                fpu_start_i <= alu_start;
                fpu_op_i <= 3'b001;
-               fpu_opa_i <= final_source1_data;
-               fpu_opb_i <= final_source2_data;
+               fpu_opa_i <= final_source2_data;
+               fpu_opb_i <= final_source1_data;
                alu_vgpr_dest_data <= fpu_output_o;
                alu_dest_vcc_value <= alu_source_vcc_value;
            end
