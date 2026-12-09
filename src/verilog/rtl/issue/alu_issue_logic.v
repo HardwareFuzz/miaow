@@ -76,22 +76,22 @@ always @(*) begin
     casex( fu_ready_shifted )
         4'b1??? : begin
             fu_selected_shifted <= fu_ready_shifted & 4'b1000;
-            curr_fu_selected <= 2'h3;
+            curr_fu_selected <= last_fu_selected + 2'd3;
         end
 
         4'b01?? : begin
             fu_selected_shifted <= fu_ready_shifted & 4'b0100;
-            curr_fu_selected <= 2'h2;
+            curr_fu_selected <= last_fu_selected + 2'd2;
         end
 
         4'b001? : begin 
             fu_selected_shifted <= fu_ready_shifted & 4'b0010;
-            curr_fu_selected <= 2'h1;
+            curr_fu_selected <= last_fu_selected + 2'd1;
         end
                       
         4'b0001 : begin
             fu_selected_shifted <= fu_ready_shifted & 4'b0001;
-            curr_fu_selected <= 2'h0;
+            curr_fu_selected <= last_fu_selected;
         end
            
         default : begin
