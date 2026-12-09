@@ -174,7 +174,7 @@ always@(*) begin
         end
         {1'b1, `LSU_SMRD_FORMAT, 8'h04}: //s_load_dwordx16
         begin
-            gpr_op_depth_reg <= 2'b10;
+            gpr_op_depth_reg <= 2'b11;
             mem_op_rd_reg <= 1'b1;
             mem_op_cnt_reg <= 6'd3;
             sgpr_wr_mask_reg <= 4'b1111;
@@ -199,10 +199,12 @@ always@(*) begin
         {1'b1, `LSU_DS_FORMAT, 8'h36}: //ds_read_b32
         begin
             mem_op_rd_reg <= 1'b1;
+            mem_op_cnt_reg <= 6'd63;
         end
         {1'b1, `LSU_DS_FORMAT, 8'h0D}: //ds_write_b32
         begin
             mem_op_wr_reg <= 1'b1;
+            mem_op_cnt_reg <= 6'd63;
         end
         {1'b1, `LSU_MTBUF_FORMAT, 8'h00}: //tbuffer_load_format_x
         begin

@@ -430,7 +430,7 @@ always@(*) begin
             mem_op_cnter_next <= 6'd0;
             mem_in_addr_reg_next <= mem_base_addr_reg;
             exec_mask_reg_next <= exec_mask_base_reg;
-            gpr_dest_addr_next <= gpr_dest_addr + 12'd1;
+            gpr_dest_addr_next <= vgpr_op ? (gpr_dest_addr + 12'd1) : (gpr_dest_addr + 12'd4);
             if(vgpr_op) begin
                 mem_addr_offset_next <= mem_addr_offset + 32'd4;
             end

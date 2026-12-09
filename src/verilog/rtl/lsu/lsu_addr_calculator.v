@@ -85,6 +85,7 @@ mtbuf_addr_calc mtbuf_address_calc[63:0](
 ds_addr_calc ds_address_calc[63:0](
   .lds_base(in_lds_base),
   .in_addr(in_vector_source_b),
+  .offset(in_imm_value0),
   .out_addr(ds_address)
 );
 
