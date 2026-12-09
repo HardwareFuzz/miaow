@@ -451,12 +451,17 @@ module simd_alu
                alu_vgpr_dest_data <= (final_unsigned_source1_data >> final_unsigned_source2_data[4:0]) & ((1<<final_unsigned_source3_data[4:0])-1);
                alu_dest_vcc_value <= alu_source_vcc_value;
            end
-         {1'b1, `ALU_VOP3A_FORMAT, 12'h149} : //VOP3A: V_BFE_I32 - VIN //needs correct implmentation
+         {1'b1, `ALU_VOP3A_FORMAT, 12'h149} : //VOP3A: V_BFE_I32
             begin
                alu_done <= 1'b1;
-               alu_vgpr_dest_data <= (final_signed_source1_data >>> final_signed_source2_data[4:0]) & ((1 <<< final_signed_source3_data[4:0])-1);
+               if (final_signed_source3_data[4:0] == 5'd0)
+                  alu_vgpr_dest_data <= 32'd0;
+               else if ({1'b0, final_signed_source2_data[4:0]} + {1'b0, final_signed_source3_data[4:0]} < 6'd32)
+                  alu_vgpr_dest_data <= $signed(final_signed_source1_data << (6'd32 - {1'b0, final_signed_source2_data[4:0]} - {1'b0, final_signed_source3_data[4:0]})) >>> (6'd32 - {1'b0, final_signed_source3_data[4:0]});
+               else
+                  alu_vgpr_dest_data <= $signed(final_signed_source1_data) >>> final_signed_source2_data[4:0];
                alu_dest_vcc_value <= alu_source_vcc_value;
-           end
+            end
          {1'b1, `ALU_VOP3A_FORMAT, 12'h14A} : //VOP3A: V_BFI_B32
             begin
                alu_done <= 1'b1;
