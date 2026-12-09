@@ -361,7 +361,7 @@ module sgpr(
       .muxed_port_wr_mask(simxlsu_muxed_wr_mask)
       );
 
-   assign issue_valu_dest_reg_valid = (|simxlsu_muxed_wr_en) & (~|lsu_dest_wr_en);
+   assign issue_valu_dest_reg_valid = (|simxlsu_muxed_wr_en) & (~rfa_select_fu[8]) & (~rfa_select_fu[9]);
    assign issue_valu_dest_addr = simxlsu_muxed_wr_addr;
 
 endmodule
