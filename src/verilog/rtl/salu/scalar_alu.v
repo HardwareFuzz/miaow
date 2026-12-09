@@ -140,8 +140,8 @@ begin
                 end
                 // s_max_i32    0x08
                 24'h000008 : begin
-                    out_low     = (s1_low > s2_low) ? s1_low : s2_low;
-                    infogen     = s1_low > s2_low;
+                    out_low     = ($signed(s1_low) > $signed(s2_low)) ? s1_low : s2_low;
+                    infogen     = $signed(s1_low) > $signed(s2_low);
                     partial_sum = 32'bx;
                     out_hi = 32'bx;
                 end
@@ -204,7 +204,7 @@ begin
                 end
                 // s_ashr_i32   0x22
                 24'h000022 : begin
-                    out_low     = s1_low >>> s2_low[4:0];
+                    out_low     = $signed(s1_low) >>> s2_low[4:0];
                     infogen     = 1'bx;
                     partial_sum = 32'bx;
                     out_hi = 32'bx;
