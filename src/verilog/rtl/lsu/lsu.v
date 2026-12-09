@@ -230,6 +230,7 @@ lsu_op_manager lsu_op_manager0(
     .vgpr_source1_addr(vgpr_source1_addr),
     .vgpr_source2_addr(vgpr_source2_addr),
     
+    .lsu_stall(lsu_stall),
     .clk(clk),
     .rst(rst)
 );

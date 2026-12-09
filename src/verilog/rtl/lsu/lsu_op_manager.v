@@ -65,6 +65,7 @@ module lsu_op_manager
     vgpr_source1_addr,
     vgpr_source2_addr,
     
+    lsu_stall,
     clk,
     rst
 );
@@ -107,6 +108,7 @@ input [9:0] decoded_vgpr_source2_addr;
 
 input [11:0] decoded_dest_addr;
 
+input lsu_stall;
 input clk;
 input rst;
 
@@ -208,6 +210,7 @@ reg sgpr_op_next;
 reg vgpr_op;
 reg vgpr_op_next;
 reg gpr_wr;
+reg lsu_stall_reg;
 
 // This module also handles routing of read requests to the VGPR and SGPR
 reg muxed_sgpr_source1_rd_en;
@@ -257,6 +260,7 @@ always@(posedge clk) begin
         exec_mask_base_reg <= 64'd0;
         vgpr_source1_addr_reg <= 10'd0;
         gm_or_lds_reg <= 1'b0;
+        lsu_stall_reg <= 1'b0;
     end
     else begin
         current_wfid <= current_wfid_next;
@@ -280,6 +284,7 @@ always@(posedge clk) begin
         exec_mask_base_reg <= exec_mask_base_reg_next;
         vgpr_source1_addr_reg <= vgpr_source1_addr_reg_next;
         gm_or_lds_reg <= gm_or_lds_reg_next;
+        lsu_stall_reg <= lsu_stall;
     end
 end
 
@@ -425,18 +430,20 @@ always@(*) begin
         
         RD_REG_WR_STATE: begin
             gpr_wr <= 1'b1;
-            gpr_op_depth_cntr_next <= gpr_op_depth_cntr + 2'd1;
-            lsu_state_next <= RD_STATE;
-            mem_op_cnter_next <= 6'd0;
-            mem_in_addr_reg_next <= mem_base_addr_reg;
-            exec_mask_reg_next <= exec_mask_base_reg;
-            gpr_dest_addr_next <= vgpr_op ? (gpr_dest_addr + 12'd1) : (gpr_dest_addr + 12'd4);
-            if(vgpr_op) begin
-                mem_addr_offset_next <= mem_addr_offset + 32'd4;
-            end
-            if(gpr_op_depth_cntr == gpr_op_depth_reg) begin
-                // Signal done somehow
-                lsu_state_next <= SIGNAL_DONE_STATE;
+            if(!(lsu_stall | lsu_stall_reg)) begin
+                gpr_op_depth_cntr_next <= gpr_op_depth_cntr + 2'd1;
+                lsu_state_next <= RD_STATE;
+                mem_op_cnter_next <= 6'd0;
+                mem_in_addr_reg_next <= mem_base_addr_reg;
+                exec_mask_reg_next <= exec_mask_base_reg;
+                gpr_dest_addr_next <= vgpr_op ? (gpr_dest_addr + 12'd1) : (gpr_dest_addr + 12'd4);
+                if(vgpr_op) begin
+                    mem_addr_offset_next <= mem_addr_offset + 32'd4;
+                end
+                if(gpr_op_depth_cntr == gpr_op_depth_reg) begin
+                    // Signal done somehow
+                    lsu_state_next <= SIGNAL_DONE_STATE;
+                end
             end
         end
         
