@@ -384,7 +384,8 @@ begin
                 end
                 // s_mulk_i32   0x10
                 24'h000010 : begin
-                    {infogen, out_low} = s1_low * s2_low;
+                    out_low = s1_low * s2_low;
+                    infogen = 1'bx;
                     partial_sum = 32'bx;
                     out_hi = 32'bx;
                 end
@@ -502,8 +503,7 @@ begin
             casex(control[23:0])
                 // s_addk_i32   0x0F
                 24'h00000F : begin scc_val = partial_sum[31] ^ infogen; end
-                // s_mulk_i32   0x10
-                24'h000010 : begin scc_val = infogen; end
+                // s_mulk_i32   0x10 (does not modify SCC)
                 // default
                 default : begin scc_val = 1'bx; end
             endcase

@@ -675,7 +675,6 @@ begin
     //SOPK: S_MULK_I32
     {2'b10,8'd16,24'h10}:
       begin
-        scc_write <= 1'b1;
         s1_width <= `DECODE_BIT32;
         dest1_width <= `DECODE_BIT32;
         copy_d1_to_s1 <= 1'b1;
